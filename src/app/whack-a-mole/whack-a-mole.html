@@ -1,14 +1,39 @@
 <div class="game-container">
   <div class="game-header">
     <h1>🔨 Whack-a-Mole!</h1>
+    
+    <!-- Stage Advancement Notification -->
+    <div class="stage-notification" *ngIf="stageJustAdvanced">
+      <div class="notification-content">
+        <h2>🎉 Stage {{ stage }}!</h2>
+        <p>+10 seconds bonus!</p>
+      </div>
+    </div>
+
     <div class="game-info">
+      <div class="stage-display">
+        <span class="label">Stage:</span>
+        <span class="value">{{ stage }}</span>
+      </div>
       <div class="score-display">
-        <span class="label">Score:</span>
+        <span class="label">Stage Score:</span>
         <span class="value">{{ score }}</span>
+      </div>
+      <div class="total-score-display">
+        <span class="label">Total Score:</span>
+        <span class="value">{{ totalScore }}</span>
       </div>
       <div class="timer-display">
         <span class="label">Time:</span>
-        <span class="value" [class.warning]="timeLeft <= 10">{{ timeLeft }}s</span>
+        <span class="value" [class.warning]="timeLeft <= 10 && timeLeft > 5" [class.critical]="timeLeft <= 5">{{ timeLeft }}s</span>
+      </div>
+    </div>
+
+    <!-- Progress Bar to Next Stage -->
+    <div class="stage-progress" *ngIf="gameActive">
+      <div class="progress-label">Next Stage: {{ scoreNeededForNextStage }} points</div>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progressToNextStage"></div>
       </div>
     </div>
   </div>
@@ -19,6 +44,7 @@
       class="hole"
       [class.has-mole]="hole.hasMole"
       [class.whacked]="hole.isWhacked"
+      [class.escaped]="hole.escaped"
       (click)="whackMole(hole)">
       <div class="hole-background"></div>
       <div class="mole" *ngIf="hole.hasMole">
@@ -31,6 +57,8 @@
         </div>
       </div>
       <div class="whack-effect" *ngIf="hole.isWhacked">💥</div>
+      <div class="escape-effect" *ngIf="hole.escaped">💨</div>
+      <div class="score-popup" *ngIf="hole.scorePopup">+1</div>
     </div>
   </div>
 
@@ -51,10 +79,14 @@
 
   <div class="game-over" *ngIf="!gameActive && timeLeft === 0">
     <h2>Game Over!</h2>
-    <p class="final-score">Final Score: {{ score }}</p>
-    <p class="message" *ngIf="score >= 200">🎉 Amazing! You're a Mole Master!</p>
-    <p class="message" *ngIf="score >= 150 && score < 200">🌟 Great job! Keep practicing!</p>
-    <p class="message" *ngIf="score >= 100 && score < 150">👍 Good effort! Try again!</p>
-    <p class="message" *ngIf="score < 100">💪 Keep trying! You'll get better!</p>
+    <div class="final-stats">
+      <p class="final-score">Total Score: {{ totalScore }}</p>
+      <p class="final-stage">Reached Stage: {{ stage }}</p>
+    </div>
+    <p class="message" *ngIf="stage >= 10">🏆 LEGENDARY! Stage {{ stage }} - You're unstoppable!</p>
+    <p class="message" *ngIf="stage >= 7 && stage < 10">🎉 INCREDIBLE! Stage {{ stage }} - Master level!</p>
+    <p class="message" *ngIf="stage >= 5 && stage < 7">🌟 AMAZING! Stage {{ stage }} - Expert player!</p>
+    <p class="message" *ngIf="stage >= 3 && stage < 5">👍 GREAT! Stage {{ stage }} - You're getting good!</p>
+    <p class="message" *ngIf="stage < 3">💪 Keep practicing! Try to reach Stage 3!</p>
   </div>
 </div>
