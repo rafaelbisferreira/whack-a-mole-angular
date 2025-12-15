@@ -1,0 +1,60 @@
+<div class="game-container">
+  <div class="game-header">
+    <h1>🔨 Whack-a-Mole!</h1>
+    <div class="game-info">
+      <div class="score-display">
+        <span class="label">Score:</span>
+        <span class="value">{{ score }}</span>
+      </div>
+      <div class="timer-display">
+        <span class="label">Time:</span>
+        <span class="value" [class.warning]="timeLeft <= 10">{{ timeLeft }}s</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-board">
+    <div 
+      *ngFor="let hole of holes" 
+      class="hole"
+      [class.has-mole]="hole.hasMole"
+      [class.whacked]="hole.isWhacked"
+      (click)="whackMole(hole)">
+      <div class="hole-background"></div>
+      <div class="mole" *ngIf="hole.hasMole">
+        <div class="mole-head">
+          <div class="mole-eyes">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+          </div>
+          <div class="mole-nose"></div>
+        </div>
+      </div>
+      <div class="whack-effect" *ngIf="hole.isWhacked">💥</div>
+    </div>
+  </div>
+
+  <div class="game-controls">
+    <button 
+      *ngIf="!gameActive" 
+      class="btn-start" 
+      (click)="startGame()">
+      {{ score > 0 ? 'Play Again' : 'Start Game' }}
+    </button>
+    <button 
+      *ngIf="gameActive" 
+      class="btn-stop" 
+      (click)="endGame()">
+      Stop Game
+    </button>
+  </div>
+
+  <div class="game-over" *ngIf="!gameActive && timeLeft === 0">
+    <h2>Game Over!</h2>
+    <p class="final-score">Final Score: {{ score }}</p>
+    <p class="message" *ngIf="score >= 200">🎉 Amazing! You're a Mole Master!</p>
+    <p class="message" *ngIf="score >= 150 && score < 200">🌟 Great job! Keep practicing!</p>
+    <p class="message" *ngIf="score >= 100 && score < 150">👍 Good effort! Try again!</p>
+    <p class="message" *ngIf="score < 100">💪 Keep trying! You'll get better!</p>
+  </div>
+</div>
