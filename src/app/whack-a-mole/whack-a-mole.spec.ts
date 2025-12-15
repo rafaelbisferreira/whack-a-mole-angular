@@ -89,27 +89,58 @@ describe('WhackAMole', () => {
       
       expect(component.score).toBe(firstScore);
     });
+
+    it('should not score on escaped moles', () => {
+      component.gameActive = true;
+      const hole = component.holes[0];
+      hole.hasMole = true;
+      hole.escaped = true;
+      
+      component.whackMole(hole);
+      
+      expect(component.score).toBe(0);
+      expect(component.totalScore).toBe(0);
+    });
+
+    it('should increase both stage and total scores equally', () => {
+      component.gameActive = true;
+      const hole = component.holes[0];
+      hole.hasMole = true;
+      
+      component.whackMole(hole);
+      
+      expect(component.score).toBe(1);
+      expect(component.totalScore).toBe(1);
+    });
   });
 
   describe('Stage Progression', () => {
     it('should calculate correct score needed for stage 1', () => {
       component.stage = 1;
-      expect(component.scoreNeededForNextStage).toBe(50);
+      expect(component.scoreNeededForNextStage).toBe(10);
     });
 
     it('should calculate correct score needed for stage 2', () => {
       component.stage = 2;
-      expect(component.scoreNeededForNextStage).toBe(55);
+      expect(component.scoreNeededForNextStage).toBe(13);
     });
 
     it('should calculate correct score needed for stage 3', () => {
       component.stage = 3;
-      expect(component.scoreNeededForNextStage).toBe(60);
+      expect(component.scoreNeededForNextStage).toBe(16);
     });
 
-    it('should advance to stage 2 at 50 points', () => {
+    it('should follow arithmetic progression (+3 per stage)', () => {
+      expect(component.scoreNeededForNextStage).toBe(10); // stage 1
+      component.stage = 4;
+      expect(component.scoreNeededForNextStage).toBe(19); // stage 4
+      component.stage = 5;
+      expect(component.scoreNeededForNextStage).toBe(22); // stage 5
+    });
+
+    it('should advance to stage 2 at 10 points', () => {
       component.gameActive = true;
-      component.score = 50;
+      component.score = 10;
       
       component.checkStageAdvancement();
       
@@ -119,19 +150,19 @@ describe('WhackAMole', () => {
 
     it('should reset stage score but keep total score on advancement', () => {
       component.gameActive = true;
-      component.score = 50;
-      component.totalScore = 50;
+      component.score = 10;
+      component.totalScore = 10;
       
       component.checkStageAdvancement();
       
       expect(component.score).toBe(0);
-      expect(component.totalScore).toBe(50);
+      expect(component.totalScore).toBe(10);
     });
 
     it('should add 10 seconds bonus time on stage advancement', () => {
       component.gameActive = true;
       component.timeLeft = 20;
-      component.score = 50;
+      component.score = 10;
       
       component.checkStageAdvancement();
       
@@ -140,9 +171,23 @@ describe('WhackAMole', () => {
 
     it('should calculate progress correctly', () => {
       component.stage = 1;
-      component.score = 25; // 50% of 50
+      component.score = 5; // 50% of 10
       
       expect(component.progressToNextStage).toBe(50);
+    });
+
+    it('should increase difficulty on stage advancement', () => {
+      component.gameActive = true;
+      component.stage = 1;
+      component.score = 10;
+      const initialSpeed = component['moleSpeed'];
+      const initialVisibility = component['moleVisibility'];
+      
+      component.checkStageAdvancement();
+      
+      expect(component.stage).toBe(2);
+      expect(component['moleSpeed']).toBeLessThan(initialSpeed);
+      expect(component['moleVisibility']).toBeLessThan(initialVisibility);
     });
   });
 

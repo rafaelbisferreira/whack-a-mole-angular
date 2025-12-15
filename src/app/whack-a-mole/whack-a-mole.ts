@@ -164,6 +164,11 @@ export class WhackAMole implements OnInit, OnDestroy {
       return;
     }
 
+    // Cannot score on escaped moles
+    if (hole.escaped) {
+      return;
+    }
+
     // Mark as whacked immediately
     hole.isWhacked = true;
     hole.scorePopup = true;
